@@ -1,0 +1,8 @@
+# LearnOS — não versionar
+projetos/                       # projetos de estudo gerados (privados do estudante)
+**/.claude/settings.local.json  # credenciais e overrides locais
+**/.env
+**/node_modules/
+**/__pycache__/
+.DS_Store
+*.log

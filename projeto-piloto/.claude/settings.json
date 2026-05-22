@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Read",
+      "Write",
+      "Edit",
+      "Bash(ls:*)",
+      "Bash(rg:*)",
+      "Bash(grep:*)",
+      "Bash(find:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(git commit:*)"
+    ],
+    "deny": []
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ ! -f \"$CLAUDE_PROJECT_DIR/_memoria/estudante.md\" ] || grep -q '\\[PENDENTE\\]' \"$CLAUDE_PROJECT_DIR/_memoria/estudante.md\" 2>/dev/null; then echo '🟡 LearnOS: _memoria/estudante.md ainda está vazio ou com [PENDENTE]. Rode /instalar agora para fazer o onboarding (perfil + entrevista guiada).'; fi"
+          },
+          {
+            "type": "command",
+            "command": "if [ -f \"$CLAUDE_PROJECT_DIR/cronograma/devido-hoje.md\" ]; then DEVIDO=$(wc -l < \"$CLAUDE_PROJECT_DIR/cronograma/devido-hoje.md\" 2>/dev/null || echo 0); if [ \"$DEVIDO\" -gt 0 ]; then echo \"📚 LearnOS: você tem revisões devidas hoje. Rode /revisar para começar.\"; fi; fi"
+          }
+        ]
+      }
+    ]
+  },
+  "extraKnownMarketplaces": {
+    "education-agent-skills": {
+      "source": { "source": "github", "repo": "GarethManning/education-agent-skills" }
+    },
+    "anthropic-agent-skills": {
+      "source": { "source": "github", "repo": "anthropics/skills" }
+    },
+    "claude-plugins-official": {
+      "source": { "source": "github", "repo": "anthropics/claude-plugins-official" }
+    }
+  },
+  "enabledPlugins": {
+    "education-agent-skills@education-agent-skills": true,
+    "document-skills@anthropic-agent-skills": true,
+    "skill-creator@anthropic-agent-skills": true,
+    "mcp-builder@anthropic-agent-skills": true,
+    "frontend-design@anthropic-agent-skills": true,
+    "design@claude-plugins-official": true
+  },
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."]
+    },
+    "memory": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"]
+    },
+    "fetch": {
+      "command": "uvx",
+      "args": ["mcp-server-fetch"]
+    },
+    "git": {
+      "command": "uvx",
+      "args": ["mcp-server-git", "--repository", "."]
+    },
+    "notion": {
+      "command": "npx",
+      "args": ["-y", "@notionhq/notion-mcp-server"],
+      "env": {
+        "OPENAPI_MCP_HEADERS": "{\"Authorization\":\"Bearer ${NOTION_TOKEN}\",\"Notion-Version\":\"2022-06-28\"}"
+      },
+      "_comment": "Opcional. Conecte se quiser sincronizar anotações com Notion. Defina NOTION_TOKEN no .env."
+    }
+  }
+}
